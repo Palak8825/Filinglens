@@ -158,6 +158,64 @@ def main() -> int:
             fails.append(f"verifier {label}: expected {expect}, got {got}")
         print(f"[{mark}] verifier {label}: {got}")
 
+    # 3b. altered long quotes: decimal points, signs and single words count, however similar the rest is
+    npa = ("During the quarter, the gross NPA ratio of the Bank improved to 1.2% compared to 1.6% in Q2FY26, and net "
+           "profit increased by 18.5% on a year-on-year basis across all segments.")
+    neg = ("Other comprehensive income for the quarter ended 30 September 2025 was (1,234) crore, and the segment margin "
+           "for the same period came in at -1.2% after the one-time provision.")
+    no_prov = "The Bank did not recognise any additional provision on this account during the quarter ended 30 September 2025."
+    prov = no_prov.replace("did not recognise", "did recognise")
+    spaced = "Revenue from operations for the quarter was \u20b972 0 crore as against \u20b9650 crore in the previous year."
+    typo = "The unaudited financlal results for the quarter were reviewed by the Audit Committee of the Board."
+    altered = [
+        (npa, npa.replace("1.2%", "12%"), False, "decimal point dropped (1.2% -> 12%)"),
+        (npa, npa.replace("18.5%", "185%"), False, "decimal point dropped (18.5% -> 185%)"),
+        (npa, npa.replace("increased", "decreased"), False, "increased -> decreased"),
+        (npa, npa.replace("improved", "worsened"), False, "improved -> worsened"),
+        (npa, npa.replace("1.2%", "1.3%"), False, "1.2% -> 1.3%"),
+        (prov, no_prov, False, "'not' added"),
+        (no_prov, prov, False, "'not' removed"),
+        (neg, neg.replace("(1,234)", "1,234"), False, "negative in brackets quoted as positive"),
+        (neg, neg.replace("-1.2%", "1.2%"), False, "minus sign dropped"),
+        (neg, "1.2% after the one-time provision", False, "quote starts just after the minus sign"),
+        (npa, npa.replace("1.2%", "-1.2%"), False, "minus sign added"),
+        (npa, npa.replace("1.2%", "12.%").replace("1.6%", ".16%"), False, "decimal points moved"),
+        (npa, npa.replace("the gross NPA", "the reported gross NPA"), False, "word added"),
+        (npa, npa.replace("gross NPA", "NPA"), False, "word dropped"),
+        (npa.replace("18.5%", "18.5 million"), npa.replace("18.5%", "18.5 billion"), False, "million -> billion"),
+        (npa, npa, True, "unchanged long quote"),
+        (neg, neg, True, "unchanged quote with negative figures"),
+        (npa, npa.replace(" ", "\n", 6).replace(" and ", "   and\t"), True, "different whitespace and line breaks"),
+        (npa.replace(" ", " \n"), npa, True, "line breaks on the page"),
+        (spaced, spaced.replace("72 0", "720"), True, "stray space inside a number on the page"),
+        (typo, typo.replace("financlal", "financial"), True, "scanner typo on the page"),
+        # Dashes before a number: touching = minus; spaced = ambiguous, so it only has to be quoted if it's inside.
+        ("The segment margin moved by -1.2% in the quarter", "margin moved by 1.2% in the quarter", False,
+         "dash touching the number is a minus"),
+        ("The segment result was -\u20b95 crore in the quarter", "\u20b95 crore in the quarter", False,
+         "dash touching the currency symbol is a minus"),
+        ("The segment result was (1,234) crore in the quarter", "1,234 crore in the quarter", False,
+         "brackets are a minus, quote starts inside them"),
+        ("And just to give you a guidance, our -- 80% of our INR 7,000 crores order book comes from turnkey",
+         "80% of our INR 7,000 crores order book comes from turnkey", True, "spaced dash just before the quote"),
+        ("Our guidance - Rs. 80 crore of orders this year", "Rs. 80 crore of orders this year", True,
+         "spaced dash just before the quote's currency"),
+        ("margin growth - 1.2%", "margin growth 1.2%", False, "spaced dash inside the passage left out (short)"),
+        ("The segment reported margin growth - 1.2% for the quarter", "segment reported margin growth 1.2% for the quarter",
+         False, "spaced dash inside the passage left out"),
+        ("The segment reported margin growth - 1.2% for the quarter", "segment reported margin growth - 1.2% for the quarter",
+         True, "spaced dash inside the passage quoted"),
+        ("The guidance for the full year is 10 - 12% growth", "guidance for the full year is 10-12% growth", True,
+         "range with different spacing"),
+        # Known gap: this may be a negative printed with a space, but in the text it looks like a separator.
+        ("- 1.2% margin growth", "1.2% margin growth", True, "KNOWN GAP, spaced minus just before the quote"),
+    ]
+    for page, quote, expect, label in altered:
+        got = quote_in_chunk(quote, page)
+        if got != expect:
+            fails.append(f"verifier {label}: expected {expect}, got {got}")
+        print(f"[{'ok' if got == expect else 'FAIL'}] verifier {label}: {got}")
+
     # 4. flag engine on synthetic shareholding facts
     with get_session() as s:
         s.add_all([

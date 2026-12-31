@@ -1,9 +1,6 @@
 """
 NSE/BSE corporate announcements → local PDFs + metadata.
 
-PORT TARGET: replace the bodies of fetch_bse_announcements / fetch_nse_announcements with the
-polling + download logic from finstrats pipeline/qrd/. Keep the return shape below.
-
 Everything downloaded is written to data/raw/<SYMBOL>/<doc_type>/<filed_on>_<slug>.pdf and
 recorded in data/raw/manifest.jsonl so the rest of the pipeline never touches the network.
 """
@@ -72,7 +69,6 @@ def _get(url: str, headers: dict | None = None, **kw) -> requests.Response:
 def fetch_bse_announcements(scrip_code: str, symbol: str, start: date, end: date) -> Iterator[Announcement]:
     """
     BSE announcement API. Tolerant of scraping; prefer this over NSE.
-    TODO(port): drop in finstrats BSE poller here.
     """
     # BSE returns 400 for any window longer than ~1 year, so walk the range in 360-day chunks.
     win_start = start
@@ -116,7 +112,6 @@ def _fetch_bse_window(scrip_code: str, symbol: str, start: date, end: date) -> I
 def fetch_nse_announcements(symbol: str, start: date, end: date) -> Iterator[Announcement]:
     """
     NSE needs a cookie bootstrap and breaks often. Only use as a fallback.
-    TODO(port): drop in finstrats NSE poller here.
     """
     s = requests.Session()
     s.headers.update(HEADERS)
