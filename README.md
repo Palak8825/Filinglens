@@ -5,7 +5,7 @@
 **Answers from Indian company filings, proven on the page.** Ask a question about a listed company and get a plain answer, plus the exact page of the company's own filing it came from, with the sentence highlighted. Or screen 44 companies for warning signs in their filings.
 
 Built solo for **Arthaton 2026** (AI for personal and business finance).
-🎬 **Demo video:** [Watch on YouTube](https://www.youtube.com/watch?v=D-I-EmtUlkQ) · 📦 **Data download:** [v1.0-data release](https://github.com/Palak8825/Filinglens/releases/tag/v1.0-data)
+🎬 **Demo video:** [Watch on YouTube](https://www.youtube.com/watch?v=D-I-EmtUlkQ) (recorded before the December 2026 re-evaluation; current results are below) · 📦 **Data download:** [v1.0-data release](https://github.com/Palak8825/Filinglens/releases/tag/v1.0-data)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Palak8825/Filinglens?quickstart=1)
 **▶ Run the real app in your browser, no install.** The app opens in a new tab in **about a minute** (measured). **No new tab?** Your browser may have blocked the pop-up: allow it, or open the **Ports** tab (next to Terminal) and click the globe icon beside **FilingLens app (8501)**. The first start can take up to 6 minutes if GitHub hasn't pre-built a machine in your region. You can paste a free [Gemini key](https://aistudio.google.com/apikey) on the setup page to ask your own questions; without one, the prepared Briefs, examples, dashboard and red flags all work.
@@ -27,7 +27,7 @@ FilingLens is for the moment **before you put money into a company**, and it is 
 - 📄 **Every claim comes with its source page**, with the exact sentence highlighted, and a button to open the original PDF.
 - ✅ **Every quote is checked by code before you see it.** If the AI cites something that isn't on that page, the citation is thrown out.
 - 🚩 **Warning signs from simple, visible rules**, not AI guesswork. For example, "promoters pledged more of their shares" or "the auditor resigned", each with the filing that proves it. **17 of the 44 companies show at least one today.** Re-run on only the data available at the time, the rules flagged **Gensol** from April 2024: its promoters had tied up 63% of their shares (up from 42%), rising to 82% by December 2024. That was a year before its loans went into default and the market regulator stepped in, in 2025.
-- 📊 **It's measured.** 30 hand-checked test questions, published results, including where it fails.
+- 📊 **It's measured.** On 30 hand-checked test questions, it got 18 of the 20 answerable ones right and correctly declined all 10 unanswerable ones. The results are published, including where it fails.
 
 > **Who it's for:** a retail investor doing homework before buying a stock, a student learning to read company results, or anyone who wants to check what a company *actually* said. It's a research tool for decisions you make yourself: it doesn't trade, give tips or touch your money.
 
@@ -167,17 +167,21 @@ I wrote **30 test questions** about 10 companies and, for each one, recorded the
 
 The full set: 9 factual, 4 reasoning, 5 cross-quarter, 2 red-flag and **10 deliberately unanswerable** questions, to test whether it admits when it doesn't know (`eval/questions.jsonl`).
 
-**The results:**
+**The results** (run of 31 December 2026, except where marked):
 
 | Question we asked | Result |
 |---|---|
-| Are the answers correct? | **20 / 20** answerable questions |
-| Is every citation on a correct (gold) page? | **30 / 30** citations |
+| Are the answers correct? | **18 / 20** answerable questions |
+| Is every citation shown on a correct (gold) page? | **29 / 29** citations. The model gave 30; the checker rejected 1 |
 | Does it say "not in the filings" when it should? | **10 / 10**. One of those came from a simple rule rather than the AI, and is counted separately |
-| Does it wrongly refuse questions it could answer? | **0 / 20** |
-| How fast? | about **6 seconds** per answer |
+| Does it wrongly refuse questions it could answer? | **1 / 20** |
+| How fast? | about **6 seconds** per answer (measured in the earlier run, 18 November 2026) |
 
-**Why hybrid retrieval?** An answer can only be right if the right page reaches the AI, so I tested four ways of searching. The score is how often a gold page landed in the 8 passages the AI reads:
+**The two answers marked wrong:**
+- **Vodafone Idea's Q2 FY27 revenue.** The answer gave the correct figure, ₹11,884 crore. Its only quote joined two separate parts of the page with "...", so the checker rejected it and the answer was labelled "Unverified"; that is also the one wrong refusal in the table. It was marked wrong because it left out the growth rates in the gold answer (6.2% year on year, 1.7% quarter on quarter).
+- **Why YES Bank's net interest margin fell in Q2 FY27.** The answer gave the correct cause, the FCNR deposits. It was marked wrong because it left out the size of the fall in the gold answer (about 12–14 basis points).
+
+**Why hybrid retrieval?** An answer can only be right if the right page reaches the AI, so I tested four ways of searching. The score is how often a gold page landed in the 8 passages the AI reads (run of 18 November 2026):
 
 | Search method | Right page in top 8 | Cross-quarter: found every quarter needed |
 |---|---|---|
@@ -186,13 +190,14 @@ The full set: 9 factual, 4 reasoning, 5 cross-quarter, 2 red-flag and **10 delib
 | Both combined (hybrid) | 20 / 20 | 5 / 5 |
 | **Both + reranker (FilingLens)** | **20 / 20** | **5 / 5**, and puts the right page nearer the top |
 
-**Choosing the AI model.** I ran the same pipeline with two Gemini models. `gemini-3.1-flash-lite` got **20/20** in 6.0 s; `gemini-3.5-flash-lite` got 16/20 in 10.2 s, because it refused cross-quarter comparisons even with both quarters' numbers in front of it. So the app uses 3.1-flash-lite. Note that the model was picked on these same 30 questions, so the headline numbers are an in-sample result.
+**Choosing the AI model.** In the earlier run (18 November 2026), I tried the same pipeline with two Gemini models. `gemini-3.1-flash-lite` got **20/20** in 6.0 s; `gemini-3.5-flash-lite` got 16/20 in 10.2 s, because it refused cross-quarter comparisons even with both quarters' numbers in front of it. So the app uses 3.1-flash-lite. Only the chosen model was re-run in December. Note that the model was picked on these same 30 questions, so the headline numbers are an in-sample result.
 
 **Read these numbers with care.**
 - 20 answerable questions is a small sample: strong evidence, not proof.
-- Gold pages for three of the original questions were extended with pages the model cited that are verifiably correct (for example, the same figure in a results table), which moved citation precision from 26/30 to 30/30. Each change is noted in the file. Because those were the production setup's citations, the hybrid + reranker row in the search table above benefits slightly.
+- Gold pages for three of the original questions were extended with pages the model cited that are verifiably correct (for example, the same figure in a results table), which moved citation precision in the November run from 26/30 to 30/30. Each change is noted in the file. Because those were the production setup's citations, the hybrid + reranker row in the search table above benefits slightly.
 - Answers are graded by a different AI model (`gemini-3-flash-preview`) than the one answering, so no model grades its own work, plus a plain must-include check where possible.
-- These results were produced before the quote checker was tightened to compare word by word (see Engineering notes); the evaluation has not been re-run since.
+- Scores can shift by a question or two between runs, because the model doesn't always word its answers the same way. The December run was made after the quote checker was tightened (see Engineering notes), but that isn't what lowered the score: on the same answers, the old and new checkers reject the same one citation.
+- The December run's median time was 9.5 seconds per answer, with grading running alongside.
 
 Reproduce: `python -m eval.run_eval --configs hybrid+rerank,hybrid+rerank@3.5lite,hybrid@3.5lite` (writes `eval/report.md`).
 
@@ -302,7 +307,7 @@ None of these raised an error; each would have quietly made results worse.
 
 - **Earnings-call text was being dropped.** Text at the top of a page, before the first speaker label, was thrown away: about 12% of transcript text. Fixed, with a test; transcripts re-processed (8,294 → 9,498 passages).
 - **The checker could be fooled by a changed number.** It matched quotes fuzzily, to forgive scanner noise, and fuzzy matching barely notices digits: a long quote with 1.2% turned into 1.3%, or with last year's revenue in place of this year's, still scored ~99% and was accepted. Spotted by an outside reviewer and confirmed on this code. Figures are now matched exactly against the passage the quote matched. The reviewer's second look found that the first fix still let a dropped digit through ("6,395" against a page reading "16,395"), because it checked that the quote's digits were *contained in* the passage's rather than *identical to* them; that is fixed too. 9 new tests cover these cases. Re-checking all 330 citations stored at the time (example answers, Briefs and every evaluation run) with that version of the checker: none of the shipped answers or the headline evaluation changes; one citation in a comparison run ("Revenue from operations | 4,869" quoted from a page reading "4,869.05") is now correctly rejected, and `eval/report.md` was regenerated.
-- **It could still be fooled by a changed word, decimal point or minus sign.** That fix compared only the digits, and left the words to the fuzzy score. So in a long quote, "1.2%" turned into "12%", "increased" into "decreased", an added or dropped "not", or a loss of "(1,234)" quoted as "1,234" was still accepted. Quotes are now compared with the page word by word, as described under Key safeguards. 31 new tests cover this; 14 of the first 21 failed on the old code. The new rule's first version was too strict: it read the speech dash in "our -- 80% of our INR 7,000 crores order book" as a minus sign and rejected a correct quote, so a dash now counts as a minus only when it touches the number. All 174 stored citations in the example answers and Briefs were rechecked with the new verifier, and all still pass (`python -m scripts.recheck_cached_citations` repeats this). The evaluation runs' citations have not been rechecked with it.
+- **It could still be fooled by a changed word, decimal point or minus sign.** That fix compared only the digits, and left the words to the fuzzy score. So in a long quote, "1.2%" turned into "12%", "increased" into "decreased", an added or dropped "not", or a loss of "(1,234)" quoted as "1,234" was still accepted. Quotes are now compared with the page word by word, as described under Key safeguards. 31 new tests cover this; 14 of the first 21 failed on the old code. The new rule's first version was too strict: it read the speech dash in "our -- 80% of our INR 7,000 crores order book" as a minus sign and rejected a correct quote, so a dash now counts as a minus only when it touches the number. All 174 stored citations in the example answers and Briefs were rechecked with the new verifier, and all still pass (`python -m scripts.recheck_cached_citations` repeats this). The evaluation was re-run with it on 31 December 2026; the November runs' citations have not been rechecked.
 - **A real quote with the wrong period passed the checker.** See Limitations; fixed with the out-of-range quarter rule.
 - **Cross-quarter success was impossible to score.** Duplicate filings meant "every gold file found" could never be true; it's now judged per quarter.
 - **Judge outages threw away answers.** Grading is now deferred and resumed.

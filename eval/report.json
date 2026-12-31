@@ -1,4 +1,5 @@
 {
+  "ablation_run_date": "2026-11-18",
   "ablation": {
     "bm25": {
       "factual": {
@@ -171,6 +172,82 @@
   },
   "e2e": {
     "hybrid+rerank": {
+      "run_date": "2026-12-31",
+      "n_answerable": 20,
+      "n_unanswerable": 10,
+      "n_pending_judge": 0,
+      "accuracy": {
+        "k": 18,
+        "n": 20,
+        "v": 0.9
+      },
+      "accuracy_by_type": {
+        "factual": {
+          "k": 8,
+          "n": 9,
+          "v": 0.8888888888888888
+        },
+        "reasoning": {
+          "k": 3,
+          "n": 4,
+          "v": 0.75
+        },
+        "cross_doc": {
+          "k": 5,
+          "n": 5,
+          "v": 1.0
+        },
+        "flag": {
+          "k": 2,
+          "n": 2,
+          "v": 1.0
+        }
+      },
+      "must_include_agree": {
+        "k": 18,
+        "n": 20,
+        "v": 0.9
+      },
+      "citation_precision": {
+        "k": 29,
+        "n": 29,
+        "v": 1.0
+      },
+      "citation_precision_no_verifier": {
+        "k": 30,
+        "n": 30,
+        "v": 1.0
+      },
+      "verifier_rejection": {
+        "k": 1,
+        "n": 30,
+        "v": 0.03333333333333333
+      },
+      "n_raw_citations": 30,
+      "abstention": {
+        "k": 10,
+        "n": 10,
+        "v": 1.0
+      },
+      "abstention_by_rule": {
+        "k": 1,
+        "n": 10,
+        "v": 0.1
+      },
+      "false_abstention": {
+        "k": 1,
+        "n": 20,
+        "v": 0.05
+      },
+      "unsupported_answers": {
+        "k": 0,
+        "n": 20,
+        "v": 0.0
+      },
+      "median_latency_s": 9.46
+    },
+    "hybrid+rerank (earlier run)": {
+      "run_date": "2026-11-18",
       "n_answerable": 20,
       "n_unanswerable": 10,
       "n_pending_judge": 0,
@@ -245,6 +322,7 @@
       "median_latency_s": 5.99
     },
     "hybrid+rerank@3.5lite": {
+      "run_date": "2026-11-18",
       "n_answerable": 20,
       "n_unanswerable": 10,
       "n_pending_judge": 0,
@@ -319,6 +397,7 @@
       "median_latency_s": 10.15
     },
     "hybrid@3.5lite": {
+      "run_date": "2026-11-18",
       "n_answerable": 20,
       "n_unanswerable": 10,
       "n_pending_judge": 0,

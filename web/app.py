@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import os
 import re
+from datetime import date
 from urllib.parse import quote
 
 import altair as alt
@@ -254,6 +255,11 @@ def cell(m) -> str:
     if not isinstance(m, dict) or not m.get("n"):
         return "—"
     return f"{m['k']}/{m['n']}" if m["n"] < 5 else f"{m['k'] / m['n']:.0%} ({m['k']}/{m['n']})"
+
+
+def run_day(iso: str | None) -> str:
+    """"2026-12-31" -> "31 December 2026"; "—" for a report without run dates."""
+    return f"{date.fromisoformat(iso):%d %B %Y}".lstrip("0") if iso else "—"
 
 
 def next_step(page, label: str, blurb: str) -> None:
@@ -1016,6 +1022,8 @@ def evaluation() -> None:
             g[0].markdown(stat(cell(h["verifier_rejection"]), "Quotes rejected by the checker"), unsafe_allow_html=True)
             g[1].markdown(stat(cell(h["false_abstention"]), "Missed answers that existed"), unsafe_allow_html=True)
             g[2].markdown(stat(f"{h['median_latency_s']:.1f}s", "Typical answer time"), unsafe_allow_html=True)
+            if h.get("run_date"):
+                st.caption(f"Run of {run_day(h['run_date'])}. Earlier runs are listed under Technical details.")
 
     if abl:
         section("How often does FilingLens find the right page?")
@@ -1045,6 +1053,8 @@ def evaluation() -> None:
                 tooltip=[alt.Tooltip("method:N", title="Method"), alt.Tooltip("found:Q", title="Found (%)"),
                          alt.Tooltip("detail:N", title="Questions")],
             ).properties(height=alt.Step(40)), width="stretch")
+        if ev.get("ablation_run_date"):
+            st.caption(f"Search comparison: run of {run_day(ev['ablation_run_date'])}.")
 
     with st.expander("Technical details"):
         if abl:
@@ -1057,7 +1067,7 @@ def evaluation() -> None:
                 for k, v in abl.items()]), hide_index=True, width="stretch")
         if e2e:
             st.markdown("**End to end, by configuration**")
-            st.dataframe(pd.DataFrame([{"Config": k, "Accuracy": cell(m["accuracy"]),
+            st.dataframe(pd.DataFrame([{"Config": k, "Run": run_day(m.get("run_date")), "Accuracy": cell(m["accuracy"]),
                                         "Citation precision": cell(m["citation_precision"]),
                                         "Precision without verifier": cell(m["citation_precision_no_verifier"]),
                                         "Verifier rejected": cell(m["verifier_rejection"]),

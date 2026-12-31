@@ -58,7 +58,7 @@ CONFIGS = {  # name -> (retrieval mode, rerank, prompt version, model override o
     "hybrid@flash": ("hybrid", False, "v1", "gemini-3.5-flash"),  # model arm: same prompt, bigger model
     "hybrid@v2+flash": ("hybrid", False, "v2", "gemini-3.5-flash"),
     # Model arms. gemini-3.1-flash-lite was first run here as a "weak" arm and outscored 3.5-flash-lite
-    # (20/20 vs 16/20, 0 vs 2 false refusals), so it became the production model on 2026-11-18.
+    # (20/20 vs 16/20, 0 vs 2 false refusals), so it became the production model on 2026-11-18. Re-run on 2026-12-31: 18/20.
     "hybrid+rerank@3.5lite": ("hybrid", True, "v1", "gemini-3.5-flash-lite"),
     "hybrid@3.5lite": ("hybrid", False, "v1", "gemini-3.5-flash-lite"),
     "hybrid+rerank@v2": ("hybrid", True, "v2", None),
